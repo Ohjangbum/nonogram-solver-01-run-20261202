@@ -632,9 +632,11 @@ function gridText(puzzle, grid) {
 // it buys nothing and only eats the margin against the 60 s wall).
 function workCap(puzzle) {
   const cells = puzzle.width * puzzle.height;
-  if (cells <= 900) return 5000;
-  if (cells <= 2600) return 500000;
-  return 50000;
+  // Sanity clamp: the tiers above are all >= 5000, but a cap of 0 or less
+  // would make search() return immediately with an all-unknown grid, so
+  // never let a cap (however it is derived) drop below 1 line-solve.
+  const cap = cells <= 900 ? 5000 : cells <= 2600 ? 500000 : 50000;
+  return Math.max(1, cap);
 }
 
 // Runtime guard: a puzzle is only worth solving when its shape is sane.
